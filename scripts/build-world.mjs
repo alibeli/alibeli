@@ -104,13 +104,13 @@ const USER =
   process.env.WORLD_USER || process.env.GITHUB_ACTOR || "alibeli";
 const TOKEN = process.env.GITHUB_TOKEN || "";
 
-const W = 820;
-const CELL = Math.floor((W - 40) / COLS); // fill width; Natural Earth is 2:1
+const CELL = 8; // Natural Earth is 2:1 (96×48)
+const PAD_X = 0;
+const PAD_Y = 52; // room for greeting above the map
 const MAP_W = COLS * CELL;
 const MAP_H = ROWS * CELL;
-const PAD_X = Math.floor((W - MAP_W) / 2);
-const PAD_Y = 78;
-const H = PAD_Y + MAP_H + 16;
+const W = MAP_W;
+const H = PAD_Y + MAP_H;
 
 async function fetchContributions(login, token) {
   if (!token) return { total: 0, days: [] };
@@ -235,14 +235,13 @@ function render({ total, commits, utc }) {
     return commitCube(x, y, delay);
   });
 
-  const totalLabel = total > 0 ? total.toLocaleString() : "—";
   const face = newsreaderFace();
   const fish = renderFish(fishDataUri());
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="t d">
-  <title id="t">Alice's commit map</title>
-  <desc id="d">${total} contributions this year — blue cubes mark commits; Walnut fish swims the oceans.</desc>
+  <title id="t">Hi I'm Alice!</title>
+  <desc id="d">Pixel world map — blue cubes mark commits; Walnut fish swims the oceans.</desc>
   <defs>
     <style><![CDATA[
       ${face}
@@ -262,9 +261,7 @@ function render({ total, commits, utc }) {
     ]]></style>
   </defs>
 
-  <rect x="16" y="10" width="168" height="56" rx="8" fill="#F7F5F0" fill-opacity="0.95"/>
-  <text x="28" y="38" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="32" font-weight="500" fill="#0A0A0A">${totalLabel}</text>
-  <text x="28" y="54" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="12" font-weight="500" fill="#404040" letter-spacing="0.04em">commits</text>
+  <text x="0" y="34" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="32" font-weight="500" fill="#0A0A0A">Hi I'm Alice!</text>
 
   ${land.join("\n")}
   ${blues.join("\n")}
