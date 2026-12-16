@@ -139,7 +139,7 @@ const USER =
 const TOKEN = process.env.GITHUB_TOKEN || "";
 
 const CELL = 8; // Natural Earth is 2:1 (96×48)
-const TITLE_CELL = 11; // larger beige cubes so the greeting reads on white README
+const TITLE_CELL = 6; // compact beige-cube greeting above the map
 const PAD_X = 0;
 const MAP_W = COLS * CELL;
 const MAP_H = ROWS * CELL;
