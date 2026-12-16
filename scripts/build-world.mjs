@@ -139,7 +139,7 @@ const USER =
 const TOKEN = process.env.GITHUB_TOKEN || "";
 
 const CELL = 8; // Natural Earth is 2:1 (96×48)
-const TITLE_CELL = 10; // slightly larger beige cubes for the greeting
+const TITLE_CELL = 11; // larger beige cubes so the greeting reads on white README
 const PAD_X = 0;
 const MAP_W = COLS * CELL;
 const MAP_H = ROWS * CELL;
@@ -233,17 +233,27 @@ function pickCommits(days, anchors, total) {
   return picked;
 }
 
-function beigeCube(x, y, cell = CELL) {
+function beigeCube(x, y, cell = CELL, { ink = false } = {}) {
   // Beige land — CubeSendButton cream faces, soft ink edge
+  // Title cubes get a stronger edge so letterforms read on white README embeds.
   const s = cell - 0.5;
   const hi = Math.max(1.5, cell * 0.28);
-  return `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#E8E4DA" stroke="#C8C2B4" stroke-width="0.55"/>
-<rect x="${x}" y="${y}" width="${s}" height="${hi}" fill="#F7F5F0"/>
-<rect x="${x}" y="${y}" width="${Math.max(1.2, cell * 0.22)}" height="${s}" fill="#D2CEC4" opacity="0.85"/>`;
+  const face = ink ? "#E0D9CC" : "#E8E4DA";
+  const stroke = ink ? "#8A8376" : "#C8C2B4";
+  const strokeW = ink ? Math.max(0.9, cell * 0.08) : 0.55;
+  const top = ink ? "#F3EEE4" : "#F7F5F0";
+  const side = ink ? "#C4BBAE" : "#D2CEC4";
+  return `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${face}" stroke="${stroke}" stroke-width="${strokeW}"/>
+<rect x="${x}" y="${y}" width="${s}" height="${hi}" fill="${top}"/>
+<rect x="${x}" y="${y}" width="${Math.max(1.2, cell * 0.22)}" height="${s}" fill="${side}" opacity="0.9"/>`;
 }
 
 function landCube(x, y) {
   return beigeCube(x, y, CELL);
+}
+
+function titleCube(x, y) {
+  return beigeCube(x, y, TITLE_CELL, { ink: true });
 }
 
 function commitCube(x, y, delay) {
@@ -276,7 +286,7 @@ function render({ total, commits, utc }) {
   });
 
   const title = TITLE.pixels.map(([c, r]) =>
-    beigeCube(TITLE.originX + c * TITLE.cell, TITLE.originY + r * TITLE.cell, TITLE.cell)
+    titleCube(TITLE.originX + c * TITLE.cell, TITLE.originY + r * TITLE.cell)
   );
   const fish = renderFish(fishDataUri());
 
