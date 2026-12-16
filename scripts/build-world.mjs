@@ -12,18 +12,52 @@ import { ANCHORS, COLS, LAND, ROWS } from "./land.mjs";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const OUT = join(ROOT, "assets", "world.svg");
-const FONT_PATH = join(ROOT, "assets/fonts/Newsreader-latin-500.woff2");
 const FISH_PATH = join(ROOT, "assets/fish.png");
-
-/** Portfolio serif — embedded so README <img> still renders Newsreader. */
-function newsreaderFace() {
-  const b64 = readFileSync(FONT_PATH).toString("base64");
-  return `@font-face{font-family:'Newsreader';font-style:normal;font-weight:500;font-display:swap;src:url(data:font/woff2;base64,${b64}) format('woff2');}`;
-}
 
 function fishDataUri() {
   const b64 = readFileSync(FISH_PATH).toString("base64");
   return `data:image/png;base64,${b64}`;
+}
+
+/** 5×7-ish pixel glyphs for the beige cube greeting (GitHub strips custom fonts). */
+const GLYPHS = {
+  H: ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+  i: ["..#..", ".....", "###..", "..#..", "..#..", "..#..", ".###."],
+  I: [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
+  "'": ["#.", "#.", "..", "..", "..", "..", ".."],
+  m: [".....", ".....", "##.##", "#.#.#", "#.#.#", "#.#.#", "#.#.#"],
+  A: [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+  l: ["#....", "#....", "#....", "#....", "#....", "#....", "####."],
+  c: [".....", ".....", ".###.", "#....", "#....", "#....", ".###."],
+  e: [".....", ".....", ".###.", "#...#", "#####", "#....", ".###."],
+  "!": ["#", "#", "#", "#", ".", ".", "#"],
+  " ": ["...", "...", "...", "...", "...", "...", "..."],
+};
+
+const GREETING = "Hi I'm Alice!";
+
+function greetingLayout(cell) {
+  const gap = 1;
+  const rows = 7;
+  let cursor = 0;
+  const pixels = [];
+  for (let gi = 0; gi < GREETING.length; gi++) {
+    const g = GLYPHS[GREETING[gi]];
+    if (!g) continue;
+    const w = Math.max(...g.map((r) => r.length));
+    for (let r = 0; r < rows; r++) {
+      const line = g[r] ?? "";
+      for (let c = 0; c < w; c++) {
+        if (line[c] === "#") pixels.push([cursor + c, r]);
+      }
+    }
+    cursor += w + (gi < GREETING.length - 1 ? gap : 0);
+  }
+  const titleW = cursor * cell;
+  const titleH = rows * cell;
+  const originX = Math.floor((W - titleW) / 2);
+  const originY = 0;
+  return { pixels, cell, titleW, titleH, originX, originY };
 }
 
 /** Snap grid cell to nearest ocean (non-land). */
@@ -105,11 +139,13 @@ const USER =
 const TOKEN = process.env.GITHUB_TOKEN || "";
 
 const CELL = 8; // Natural Earth is 2:1 (96×48)
+const TITLE_CELL = 10; // slightly larger beige cubes for the greeting
 const PAD_X = 0;
-const PAD_Y = 52; // room for greeting above the map
 const MAP_W = COLS * CELL;
 const MAP_H = ROWS * CELL;
 const W = MAP_W;
+const TITLE = greetingLayout(TITLE_CELL);
+const PAD_Y = TITLE.titleH + CELL; // greeting + one-cell gap above the map
 const H = PAD_Y + MAP_H;
 
 async function fetchContributions(login, token) {
@@ -197,13 +233,17 @@ function pickCommits(days, anchors, total) {
   return picked;
 }
 
-function landCube(x, y) {
+function beigeCube(x, y, cell = CELL) {
   // Beige land — CubeSendButton cream faces, soft ink edge
-  const s = CELL - 0.5;
-  const hi = Math.max(1.5, CELL * 0.28);
+  const s = cell - 0.5;
+  const hi = Math.max(1.5, cell * 0.28);
   return `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#E8E4DA" stroke="#C8C2B4" stroke-width="0.55"/>
 <rect x="${x}" y="${y}" width="${s}" height="${hi}" fill="#F7F5F0"/>
-<rect x="${x}" y="${y}" width="${Math.max(1.2, CELL * 0.22)}" height="${s}" fill="#D2CEC4" opacity="0.85"/>`;
+<rect x="${x}" y="${y}" width="${Math.max(1.2, cell * 0.22)}" height="${s}" fill="#D2CEC4" opacity="0.85"/>`;
+}
+
+function landCube(x, y) {
+  return beigeCube(x, y, CELL);
 }
 
 function commitCube(x, y, delay) {
@@ -235,7 +275,9 @@ function render({ total, commits, utc }) {
     return commitCube(x, y, delay);
   });
 
-  const face = newsreaderFace();
+  const title = TITLE.pixels.map(([c, r]) =>
+    beigeCube(TITLE.originX + c * TITLE.cell, TITLE.originY + r * TITLE.cell, TITLE.cell)
+  );
   const fish = renderFish(fishDataUri());
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -244,7 +286,6 @@ function render({ total, commits, utc }) {
   <desc id="d">Pixel world map — blue cubes mark commits; Walnut fish swims the oceans.</desc>
   <defs>
     <style><![CDATA[
-      ${face}
       .ring{transform-box:fill-box;transform-origin:center;animation:ping 2.8s ease-out infinite}
       .fish{filter:drop-shadow(0 4px 8px rgba(10,10,10,.18))}
       .fish-bob{animation:fish-bob 1.6s ease-in-out infinite}
@@ -261,8 +302,7 @@ function render({ total, commits, utc }) {
     ]]></style>
   </defs>
 
-  <text x="0" y="34" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="32" font-weight="500" fill="#0A0A0A">Hi I'm Alice!</text>
-
+  ${title.join("\n")}
   ${land.join("\n")}
   ${blues.join("\n")}
   ${fish}
