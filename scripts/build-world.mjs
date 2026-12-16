@@ -139,7 +139,7 @@ const USER =
 const TOKEN = process.env.GITHUB_TOKEN || "";
 
 const CELL = 8; // Natural Earth is 2:1 (96×48)
-const TITLE_CELL = 6; // compact beige-cube greeting above the map
+const TITLE_CELL = 3; // small beige-cube greeting above the map
 const PAD_X = 0;
 const MAP_W = COLS * CELL;
 const MAP_H = ROWS * CELL;
@@ -240,7 +240,7 @@ function beigeCube(x, y, cell = CELL, { ink = false } = {}) {
   const hi = Math.max(1.5, cell * 0.28);
   const face = ink ? "#E0D9CC" : "#E8E4DA";
   const stroke = ink ? "#8A8376" : "#C8C2B4";
-  const strokeW = ink ? Math.max(0.9, cell * 0.08) : 0.55;
+  const strokeW = ink ? Math.max(0.4, cell * 0.12) : 0.55;
   const top = ink ? "#F3EEE4" : "#F7F5F0";
   const side = ink ? "#C4BBAE" : "#D2CEC4";
   return `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${face}" stroke="${stroke}" stroke-width="${strokeW}"/>
