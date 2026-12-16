@@ -4934,8 +4934,6 @@
 <rect x="760" y="405" width="7.5" height="7.5" fill="#E8E4DA" stroke="#C8C2B4" stroke-width="0.55"/>
 <rect x="760" y="405" width="7.5" height="2.24" fill="#F7F5F0"/>
 <rect x="760" y="405" width="1.76" height="7.5" fill="#D2CEC4" opacity="0.9"/>
-  
-  
   <g class="commit">
   <rect x="120" y="133" width="7.5" height="7.5" fill="#7EAFD2" stroke="#5A8FB8" stroke-width="0.7"/>
   <rect x="120" y="133" width="7.5" height="2.24" fill="#A9C8E0"/>
@@ -5266,7 +5264,8 @@
   <rect x="552" y="61" width="1.76" height="7.5" fill="#5A8FB8" opacity="0.8"/>
   <circle class="ring" cx="556" cy="65" r="2.8" fill="#7EAFD2" opacity="0.8"/>
 </g>
-<path id="swim" d="M52.0 161.0 L68.0 225.0 L100.0 273.0 L180.0 257.0 L228.0 193.0 L244.0 129.0 L292.0 97.0 L340.0 161.0 L372.0 241.0 L420.0 289.0 L500.0 225.0 L580.0 177.0 L660.0 137.0 L708.0 209.0 L724.0 257.0 L628.0 289.0 L468.0 305.0 L324.0 289.0 L196.0 305.0 L84.0 257.0 L36.0 193.0 L52.0 161.0" fill="none" stroke="none"/>
+  
+  <path id="swim" d="M52.0 161.0 L68.0 225.0 L100.0 273.0 L180.0 257.0 L228.0 193.0 L244.0 129.0 L292.0 97.0 L340.0 161.0 L372.0 241.0 L420.0 289.0 L500.0 225.0 L580.0 177.0 L660.0 137.0 L708.0 209.0 L724.0 257.0 L628.0 289.0 L468.0 305.0 L324.0 289.0 L196.0 305.0 L84.0 257.0 L36.0 193.0 L52.0 161.0" fill="none" stroke="none"/>
   <g class="fish" aria-hidden="true">
     <animateMotion dur="28s" repeatCount="indefinite" rotate="auto">
       <mpath href="#swim" xlink:href="#swim"/>
